@@ -64,13 +64,13 @@ export default function HomeScreen({ navigation }: any) {
         showsVerticalScrollIndicator={false}
       >
         {/* Header Section */}
-        <View style={styles.headerSection}>
+        <View style={styles.headerSection}> 
           <Image
-            source={require('../../assets/logopaulo.png')}
+            source={require('../../assets/icon.png')}
             style={styles.logo}
           />
           <Text style={styles.title}>Bem-vindo!</Text>
-          <Text style={styles.subtitle}>Gerencie seus cadastros com facilidade</Text>
+          <Text style={styles.subtitle}>Gerenciamento de Cadastros</Text>
         </View>
 
         {/* Buttons Section */}

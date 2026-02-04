@@ -12,9 +12,9 @@ import {
   BackHandler,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { db, auth } from '../config/firebaseConfig';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { auth } from '../config/firebaseConfig';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUsuario } from '../services/firestoreService';
 
 export default function RegisterScreen({ navigation }: any) {
   const [nome, setNome] = useState('');
@@ -122,34 +122,15 @@ export default function RegisterScreen({ navigation }: any) {
         dataCriacao: new Date().toLocaleDateString('pt-BR'),
       };
 
-      // Salvar no AsyncStorage (local) sem senha
-      const dados = await AsyncStorage.getItem('usuarios');
-      let usuarios: any = [];
-
-      if (dados) {
-        try {
-          usuarios = JSON.parse(dados);
-          if (!Array.isArray(usuarios)) {
-            usuarios = [];
-          }
-        } catch (e) {
-          usuarios = [];
-        }
-      }
-
-      usuarios.push(novoUsuario);
-      await AsyncStorage.setItem('usuarios', JSON.stringify(usuarios));
-
-      // Salvar no Firebase Firestore (coleção 'usuarios') sem a senha
+      // Salvar no Firebase Firestore usando o serviço
       try {
-        await addDoc(collection(db, 'usuarios'), {
-          uid: novoUsuario.id,
-          nome: novoUsuario.nome,
-          email: novoUsuario.email,
-          telefone: novoUsuario.telefone,
-          cpf: novoUsuario.cpf,
-          dataCriacao: novoUsuario.dataCriacao,
-          timestamp: serverTimestamp(),
+        await createUsuario({
+          uid: createdUser.uid,
+          nome: nome,
+          email: email,
+          telefone: telefone,
+          cpf: cpf,
+          data: new Date().toLocaleDateString('pt-BR'),
         });
       } catch (firebaseError) {
         console.warn('Erro ao salvar no Firebase:', firebaseError);

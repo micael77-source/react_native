@@ -11,10 +11,10 @@ const Stack = createNativeStackNavigator();
 export default function AppNavigator() {
   return (
     <Stack.Navigator
+      id="MainStack"
       screenOptions={{
         headerShown: true,
         headerBackVisible: true,
-        animationEnabled: true,
       }}
     >
       <Stack.Screen 

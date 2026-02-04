@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,25 +8,11 @@ import {
   TouchableOpacity,
   BackHandler,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { db } from '../config/firebaseConfig';
-import { collection, getDocs, deleteDoc, doc } from 'firebase/firestore';
-import { deleteUser } from 'firebase/auth';
-
-interface Usuario {
-  id: string;
-  nome: string;
-  email: string;
-  telefone: string;
-  data: string;
-  cpf?: string;
-  senha?: string; // se existir localmente (não recomendado)
-  uid?: string; // uid do Firebase Auth quando sincronizado
-}
+import { useFirestore } from '../hooks/useFirestore';
+import { Usuario } from '../services/firestoreService';
 
 export default function ListScreen({ navigation }: any) {
-  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
-  const [carregando, setCarregando] = useState(true);
+  const { usuarios, loading, error, remove, removeAll, refresh } = useFirestore();
 
   useEffect(() => {
     const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -35,141 +21,38 @@ export default function ListScreen({ navigation }: any) {
     });
 
     const unsubscribe = navigation.addListener('focus', () => {
-      carregarDados();
+      refresh();
     });
 
     return () => {
       backHandler.remove();
       unsubscribe();
     };
-  }, [navigation]);
-
-  const carregarDados = async () => {
-    try {
-      setCarregando(true);
-      
-      // Carregar dados do AsyncStorage (local)
-      let usuariosLocais: Usuario[] = [];
-      const dadosArmazenados = await AsyncStorage.getItem('usuarios');
-      
-      if (dadosArmazenados) {
-        try {
-          usuariosLocais = JSON.parse(dadosArmazenados);
-        } catch (e) {
-          usuariosLocais = [];
-        }
-      }
-      
-      // Carregar dados do Firebase
-      let usuariosFirebase: Usuario[] = [];
-      try {
-        const querySnapshot = await getDocs(collection(db, 'usuarios'));
-        usuariosFirebase = querySnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        } as Usuario));
-      } catch (erroFirebase) {
-        console.warn('Erro ao carregar do Firebase:', erroFirebase);
-        // Continua mesmo se Firebase falhar
-      }
-      
-      // Combinar dados (remove duplicatas usando email como identificador)
-      const usuariosCombinados = [...usuariosLocais];
-      const emailsLocais = new Set(usuariosLocais.map(u => u.email));
-      
-      usuariosFirebase.forEach(usuarioFB => {
-        if (!emailsLocais.has(usuarioFB.email)) {
-          usuariosCombinados.push(usuarioFB);
-        }
-      });
-      
-      setUsuarios(usuariosCombinados);
-    } catch (erro) {
-      Alert.alert('Erro', 'Não foi possível carregar os dados');
-      console.error(erro);
-    } finally {
-      setCarregando(false);
-    }
-  };
+  }, [navigation, refresh]);
 
   const deletarUsuario = async (id: string) => {
     Alert.alert(
       'Confirmar exclusão',
-      'Tem certeza que deseja deletar este cadastro? Isso também irá remover a conta.',
+      'Tem certeza que deseja deletar este cadastro?',
       [
         {
           text: 'Cancelar',
-          onPress: () => {},
+          style: 'cancel',
         },
         {
           text: 'Deletar',
+          style: 'destructive',
           onPress: async () => {
             try {
-              const usuarioParaDeletar = usuarios.find(u => u.id === id);
-              
-              // Deletar do Firebase Firestore
-              try {
-                await deleteDoc(doc(db, 'usuarios', id));
-                console.log('Usuário deletado do Firestore');
-              } catch (erroFirestore) {
-                console.warn('Erro ao deletar do Firestore:', erroFirestore);
-              }
-
-              // Deletar conta do Firebase Auth (se o usuário estiver logado com esse email)
-              try {
-                const currentUser = auth.currentUser;
-                if (currentUser && currentUser.email === usuarioParaDeletar?.email) {
-                  // Se é o usuário logado, não pode deletar a si mesmo
-                  Alert.alert('Erro', 'Não é possível deletar sua própria conta enquanto está logado');
-                  return;
-                } else if (usuarioParaDeletar?.uid) {
-                  // Se temos o uid, precisamos deletar a conta
-                  // Nota: deleteUser só funciona com o usuário atualmente autenticado
-                  console.log('Usuário tem uid:', usuarioParaDeletar.uid);
-                }
-              } catch (erroAuth) {
-                console.warn('Erro ao deletar do Auth:', erroAuth);
-              }
-
-              // Deletar do AsyncStorage local
-              const usuariosFiltrados = usuarios.filter((u) => u.id !== id);
-              await AsyncStorage.setItem('usuarios', JSON.stringify(usuariosFiltrados));
-              
-              setUsuarios(usuariosFiltrados);
-              Alert.alert('Sucesso', 'Cadastro deletado com sucesso!');
+              await remove(id);
+              Alert.alert('Sucesso', 'Usuário deletado com sucesso!');
             } catch (erro) {
-              Alert.alert('Erro', 'Não foi possível deletar o cadastro');
+              Alert.alert('Erro', 'Não foi possível deletar o usuário.');
               console.error(erro);
             }
           },
         },
-      ]
-    );
-  };
-
-  const limparTodos = async () => {
-    Alert.alert(
-      'Limpar todos',
-      'Tem certeza que deseja deletar TODOS os cadastros?',
-      [
-        {
-          text: 'Cancelar',
-          onPress: () => {},
-        },
-        {
-          text: 'Deletar Tudo',
-          onPress: async () => {
-            try {
-              await AsyncStorage.removeItem('usuarios');
-              setUsuarios([]);
-              Alert.alert('Sucesso', 'Todos os cadastros foram deletados!');
-            } catch (erro) {
-              Alert.alert('Erro', 'Não foi possível limpar os dados');
-              console.error(erro);
-            }
-          },
-        },
-      ]
+      ],
     );
   };
 
@@ -194,20 +77,56 @@ export default function ListScreen({ navigation }: any) {
       </View>
       <TouchableOpacity
         style={styles.botaoDeletar}
-        onPress={() => deletarUsuario(item.id)}
+        onPress={() => item.id && deletarUsuario(item.id)}
       >
         <Text style={styles.textoBotaoDeletar}>Deletar</Text>
       </TouchableOpacity>
     </View>
   );
 
-  if (carregando) {
+  if (loading) {
     return (
       <View style={styles.container}>
         <Text style={styles.titulo}>Carregando...</Text>
       </View>
     );
   }
+
+  if (error) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.titulo}>Erro: {error}</Text>
+        <TouchableOpacity onPress={refresh} style={styles.botaoNovo}>
+          <Text style={styles.botaoTexto}>Tentar Novamente</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  const limparTodos = async () => {
+    Alert.alert(
+      'Limpar todos',
+      'Tem certeza que deseja deletar TODOS os cadastros?',
+      [
+        {
+          text: 'Cancelar',
+          onPress: () => {},
+        },
+        {
+          text: 'Deletar Tudo',
+          onPress: async () => {
+            try {
+              await removeAll();
+              Alert.alert('Sucesso', 'Todos os cadastros foram deletados!');
+            } catch (erro) {
+              Alert.alert('Erro', 'Não foi possível deletar todos os cadastros.');
+              console.error(erro);
+            }
+          },
+        },
+      ]
+    );
+  };
 
   const mostrarFlatList = usuarios.length > 0;
   const mostrarBotaoLimpar = usuarios.length > 0;
@@ -221,7 +140,7 @@ export default function ListScreen({ navigation }: any) {
         <FlatList
           data={usuarios}
           renderItem={renderizarUsuario}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item, index) => String(item.id || item.uid || index)}
           style={styles.lista}
         />
       ) : (
