@@ -5,6 +5,7 @@ import DetailsScreen from '../screens/DetailsSreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import ListScreen from '../screens/ListScreen';
 import LoginScreen from '../screens/LoginScreen';
+import ResetPasswordScreen from '../screens/ResetPasswordScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -44,6 +45,14 @@ export default function AppNavigator() {
         component={LoginScreen}
         options={{
           headerTitle: 'Login',
+        }}
+      />
+      <Stack.Screen 
+        name="ResetPassword"
+        component={ResetPasswordScreen}
+        options={{
+          headerTitle: 'Redefinir Senha',
+          headerBackVisible: true,
         }}
       />
       <Stack.Screen 
