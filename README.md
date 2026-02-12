@@ -98,8 +98,6 @@ O projeto foi estruturado para permitir expansão futura, incluindo:
 
 Sistema de permissões (roles)
 
-Recuperação de senha
-
 Autenticação social (Google, Apple)
 
 Dashboard administrativo
