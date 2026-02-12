@@ -8,7 +8,10 @@ import {
   Image,
   ScrollView,
   SafeAreaView,
+  Alert,
 } from 'react-native';
+import { signOut } from 'firebase/auth';
+import { auth } from '../config/firebaseConfig';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 const { width, height } = Dimensions.get('window');
@@ -121,7 +124,26 @@ export default function HomeScreen({ navigation }: any) {
               styles.buttonLogin,
               isPressed === 'login' && styles.buttonPressed,
             ]}
-            onPress={() => navigation.navigate('Login')}
+            onPress={() => {
+              Alert.alert(
+                'Sair da Conta',
+                'Tem certeza que deseja sair?',
+                [
+                  { text: 'Cancelar', style: 'cancel' },
+                  { 
+                    text: 'Sair', 
+                    style: 'destructive',
+                    onPress: async () => {
+                      try {
+                        await signOut(auth);
+                      } catch (error) {
+                        console.error('Erro ao fazer logout:', error);
+                      }
+                    }
+                  }
+                ]
+              );
+            }}
             onPressIn={() => handlePressIn('login')}
             onPressOut={handlePressOut}
             activeOpacity={0.7}

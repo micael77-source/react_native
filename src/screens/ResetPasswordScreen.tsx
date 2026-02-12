@@ -48,7 +48,7 @@ export default function ResetPasswordScreen({ navigation }: any) {
         [
           {
             text: 'OK',
-            onPress: () => navigation.navigate('Login')
+            onPress: () => navigation.goBack()
           }
         ]
       );
