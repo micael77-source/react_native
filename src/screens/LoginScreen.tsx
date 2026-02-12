@@ -22,8 +22,8 @@ export default function LoginScreen({ navigation }: any) {
       const userCredential = await signInWithEmailAndPassword(auth, email, senha);
       console.log('Usuário logado:', userCredential.user.email);
 
-      // Redireciona para a tela de detalhes após login bem-sucedido
-      navigation.replace('Details');
+      // Não precisa navegar manualmente - o onAuthStateChanged cuida disso
+      Alert.alert('Sucesso', 'Login realizado com sucesso!');
     } catch (error: any) {
       console.error('Erro ao fazer login:', error);
       let mensagemErro = 'Erro ao fazer login';
@@ -90,6 +90,15 @@ export default function LoginScreen({ navigation }: any) {
             Esqueci minha senha
           </Text>
         </TouchableOpacity>
+
+        <TouchableOpacity 
+          onPress={() => navigation.navigate('Register')}
+          style={styles.registerButton}
+        >
+          <Text style={styles.registerButtonText}>
+            Criar nova conta
+          </Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -144,5 +153,19 @@ const styles = StyleSheet.create({
     marginTop: 10,
     textAlign: 'right',
     fontSize: 14,
+  },
+  registerButton: {
+    backgroundColor: '#6366F1',
+    padding: 15,
+    alignItems: 'center',
+    borderRadius: 8,
+    marginTop: 20,
+    borderWidth: 2,
+    borderColor: '#6366F1',
+  },
+  registerButtonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
   },
 });
