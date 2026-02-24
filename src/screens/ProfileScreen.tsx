@@ -9,21 +9,56 @@ import {
   ActivityIndicator,
   Image,
 } from 'react-native';
-import { signOut, onAuthStateChanged, User } from 'firebase/auth';
-import { auth } from '../config/firebaseConfig';
+import { signOut } from 'firebase/auth';
+import { auth as firebaseAuth } from '../config/firebaseConfig';
+import { useThemeContext } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback } from 'react';
 
 export default function ProfileScreen({ navigation }: any) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { navTheme } = useThemeContext();
+  const { user, loading, refreshUser } = useAuth();
+  const [checking, setChecking] = React.useState(false);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-    });
+  // Cores com fallbacks
+  const colors = {
+    background: navTheme?.colors?.background || '#F9FAFB',
+    primary: navTheme?.colors?.primary || '#6366F1',
+    card: navTheme?.colors?.card || '#FFFFFF',
+    text: navTheme?.colors?.text || '#1F2937',
+    border: navTheme?.colors?.border || '#E5E7EB',
+  };
 
-    return unsubscribe;
-  }, []);
+  React.useEffect(() => {
+    console.log('[ProfileScreen] user state changed:', user?.email || 'null', 'loading:', loading);
+  }, [user, loading]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      const tryRefresh = async () => {
+        console.log('[ProfileScreen] Screen focused, calling refreshUser...');
+        setChecking(true);
+        try {
+          if (typeof refreshUser === 'function') {
+            await refreshUser();
+            console.log('[ProfileScreen] refreshUser completed, user is:', user?.email || 'null');
+          } else {
+            console.warn('[ProfileScreen] refreshUser is not a function:', typeof refreshUser);
+          }
+        } catch (err) {
+          console.warn('[ProfileScreen] refresh on focus failed', err);
+        } finally {
+          if (active) setChecking(false);
+        }
+      };
+      tryRefresh();
+      return () => {
+        active = false;
+      };
+    }, [refreshUser, user?.email])
+  );
 
   const handleLogout = async () => {
     Alert.alert(
@@ -39,7 +74,7 @@ export default function ProfileScreen({ navigation }: any) {
           style: 'destructive',
           onPress: async () => {
             try {
-              await signOut(auth);
+              await signOut(firebaseAuth);
             } catch (error) {
               console.error('Erro ao fazer logout:', error);
               Alert.alert('Erro', 'Não foi possível fazer logout. Tente novamente.');
@@ -50,79 +85,95 @@ export default function ProfileScreen({ navigation }: any) {
     );
   };
 
-  if (loading) {
+  if (loading || checking) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#6366F1" />
+      <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary as string || '#6366F1'} />
       </View>
     );
   }
 
   if (!user) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.errorText}>Usuário não encontrado</Text>
+      <View style={[styles.container, { backgroundColor: colors.background }]}> 
+        <Text style={[styles.errorText, { color: colors.text }]}>Usuário não encontrado</Text>
+        <TouchableOpacity style={[styles.menuItem, { marginTop: 20, alignSelf: 'center' }]} onPress={async () => { 
+          console.log('[ProfileScreen] Botão "Tentar novamente" clicado');
+          if (typeof refreshUser === 'function') {
+            setChecking(true); 
+            try {
+              await refreshUser();
+              console.log('[ProfileScreen] refreshUser completado após clicar');
+            } catch (err) {
+              console.error('[ProfileScreen] erro ao tentar novamente:', err);
+            } finally {
+              setChecking(false); 
+            }
+          }
+        }}>
+          <Text style={[styles.menuItemText, { color: colors.primary }]}>Tentar novamente</Text>
+        </TouchableOpacity>
       </View>
     );
   }
 
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.header}>
+    <ScrollView style={[styles.container, { backgroundColor: colors.background }]}> 
+      <View style={[styles.header, { backgroundColor: colors.primary }]}>
         <View style={styles.avatarContainer}>
           <Image 
             source={{ uri: `https://ui-avatars.com/api/?name=${user.email}&background=6366F1&color=fff&size=128` }}
             style={styles.avatar}
           />
         </View>
-        <Text style={styles.userName}>{user.displayName || 'Usuário'}</Text>
-        <Text style={styles.userEmail}>{user.email}</Text>
-        <Text style={styles.userSince}>
+        <Text style={[styles.userName, { color: '#FFFFFF' }]}>{user.displayName || 'Usuário'}</Text>
+        <Text style={[styles.userEmail, { color: 'rgba(224,231,255,0.9)' }]}>{user.email}</Text>
+        <Text style={[styles.userSince, { color: 'rgba(199,210,254,0.9)' }]}> 
           Membro desde: {user.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString('pt-BR') : 'Data desconhecida'}
         </Text>
       </View>
 
       <View style={styles.menuContainer}>
         <View style={styles.menuSection}>
-          <Text style={styles.sectionTitle}>Conta</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Conta</Text>
           
-          <TouchableOpacity style={styles.menuItem}>
-            <Text style={styles.menuItemText}>📝 Editar Perfil</Text>
-            <Text style={styles.menuItemArrow}>›</Text>
+          <TouchableOpacity style={[styles.menuItem, { backgroundColor: colors.card }]} onPress={() => navigation.navigate('EditProfile')}>
+            <Text style={[styles.menuItemText, { color: colors.text }]}>📝 Editar Perfil</Text>
+            <Text style={[styles.menuItemArrow, { color: colors.text }]}>›</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem}>
-            <Text style={styles.menuItemText}>🔐 Alterar Senha</Text>
-            <Text style={styles.menuItemArrow}>›</Text>
+          <TouchableOpacity style={[styles.menuItem, { backgroundColor: colors.card }]} onPress={() => navigation.navigate('ChangePassword')}>
+            <Text style={[styles.menuItemText, { color: colors.text }]}>🔐 Alterar Senha</Text>
+            <Text style={[styles.menuItemArrow, { color: colors.text }]}>›</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem}>
-            <Text style={styles.menuItemText}>📱 Configurações</Text>
-            <Text style={styles.menuItemArrow}>›</Text>
+          <TouchableOpacity style={[styles.menuItem, { backgroundColor: colors.card }]} onPress={() => navigation.navigate('Settings')}>
+            <Text style={[styles.menuItemText, { color: colors.text }]}>📱 Configurações</Text>
+            <Text style={[styles.menuItemArrow, { color: colors.text }]}>›</Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.menuSection}>
-          <Text style={styles.sectionTitle}>Suporte</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Suporte</Text>
           
-          <TouchableOpacity style={styles.menuItem}>
-            <Text style={styles.menuItemText}>❓ Ajuda</Text>
-            <Text style={styles.menuItemArrow}>›</Text>
+          <TouchableOpacity style={[styles.menuItem, { backgroundColor: colors.card }]}> 
+            <Text style={[styles.menuItemText, { color: colors.text }]}>❓ Ajuda</Text>
+            <Text style={[styles.menuItemArrow, { color: colors.text }]}>›</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem}>
-            <Text style={styles.menuItemText}>📄 Termos de Uso</Text>
-            <Text style={styles.menuItemArrow}>›</Text>
+          <TouchableOpacity style={[styles.menuItem, { backgroundColor: colors.card }]}> 
+            <Text style={[styles.menuItemText, { color: colors.text }]}>📄 Termos de Uso</Text>
+            <Text style={[styles.menuItemArrow, { color: colors.text }]}>›</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem}>
-            <Text style={styles.menuItemText}>🔒 Política de Privacidade</Text>
-            <Text style={styles.menuItemArrow}>›</Text>
+          <TouchableOpacity style={[styles.menuItem, { backgroundColor: colors.card }]}>
+            <Text style={[styles.menuItemText, { color: colors.text }]}>🔒 Política de Privacidade</Text>
+            <Text style={[styles.menuItemArrow, { color: colors.text }]}>›</Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.menuSection}>
-          <Text style={styles.sectionTitle}>Ações</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Ações</Text>
           
           <TouchableOpacity 
             style={[styles.menuItem, styles.logoutItem]}
@@ -134,9 +185,9 @@ export default function ProfileScreen({ navigation }: any) {
         </View>
       </View>
 
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>Versão 1.0.0</Text>
-        <Text style={styles.footerText}>© 2024 Seu App</Text>
+      <View style={[styles.footer, { borderTopColor: colors.border }]}> 
+        <Text style={[styles.footerText, { color: colors.text }]}>Versão 1.0.0</Text>
+        <Text style={[styles.footerText, { color: colors.text }]}>© 2024 Seu App</Text>
       </View>
     </ScrollView>
   );

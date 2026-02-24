@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🔐 UserFlow
+#  UserFlow
 
 ### Plataforma moderna de gerenciamento e autenticação de usuários
 
@@ -13,21 +13,21 @@
 
 ---
 
-## 📌 Visão do Produto
+##  Visão do Produto
 
 **UserFlow** é uma aplicação mobile desenvolvida para oferecer um sistema moderno, seguro e escalável de cadastro e gerenciamento de usuários.
 
 O projeto foi estruturado com foco em:
 
-- 🔐 Segurança
-- 📈 Escalabilidade
-- 🧱 Arquitetura modular
-- ⚡ Performance
-- 📱 Experiência mobile fluida
+-  Segurança
+-  Escalabilidade
+-  Arquitetura modular
+-  Performance
+-  Experiência mobile fluida
 
 ---
 
-## 🚀 Funcionalidades
+##  Funcionalidades
 
 - Cadastro de usuários
 - Autenticação via Firebase
@@ -38,7 +38,7 @@ O projeto foi estruturado com foco em:
 
 ---
 
-## 🏗 Arquitetura
+##  Arquitetura
 
 A aplicação segue uma arquitetura organizada por camadas:
 
@@ -57,9 +57,8 @@ src/
 - Firebase Firestore
 - Ambiente configurado via `.env`
 
----
-
-## ⚙️ Setup do Projeto
+--- 
+##  Setup do Projeto
 
 Clone o repositório:
 
@@ -81,7 +80,7 @@ npx react-native run-android
 iOS
 npx react-native run-ios
 
-🔐 Configuração Firebase
+Configuração Firebase
 
 Configure suas variáveis no arquivo .env:
 
@@ -104,7 +103,7 @@ Dashboard administrativo
 
 Integração com APIs externas
 
-🎯 Objetivo do Projeto
+ Objetivo do Projeto
 
 Este projeto demonstra:
 

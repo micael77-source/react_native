@@ -7,11 +7,20 @@ import {
   Alert,
   SafeAreaView,
 } from 'react-native';
+import { useTheme } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { signOut } from 'firebase/auth';
 import { auth } from '../config/firebaseConfig';
 
 export default function DetailsScreen({ navigation }: any) {
+  const theme = useTheme();
+  const colors = {
+    background: (theme.colors.background as string) || '#F9FAFB',
+    text: (theme.colors.text as string) || '#1F2937',
+    textLight: (theme.colors.border as string) || '#6B7280',
+    primary: (theme.colors.primary as string) || '#10B981',
+    card: (theme.colors.card as string) || '#FFFFFF',
+  };
   useEffect(() => {
     console.log('DetailsScreen montado');
     return () => {
@@ -45,17 +54,17 @@ export default function DetailsScreen({ navigation }: any) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}> 
+      <View style={[styles.container, { backgroundColor: colors.background }]}> 
         <View style={styles.headerContainer}>
-          <MaterialCommunityIcons name="check-circle" size={56} color="#10B981" />
-          <Text style={styles.title}>Bem-vindo!</Text>
-          <Text style={styles.subtitle}>Você está logado no sistema</Text>
+          <MaterialCommunityIcons name="check-circle" size={56} color={colors.primary || '#10B981'} />
+          <Text style={[styles.title, { color: colors.text }]}>Bem-vindo!</Text>
+          <Text style={[styles.subtitle, { color: colors.textLight }]}>Você está logado no sistema</Text>
         </View>
 
         <View style={styles.buttonsContainer}>
           <TouchableOpacity 
-            style={styles.buttonHome}
+            style={[styles.buttonHome, { backgroundColor: (theme.colors.primary as string) || '#6366F1' }]}
             onPress={() => navigation.navigate('Home')}
           >
             <MaterialCommunityIcons name="home" size={24} color="#FFFFFF" />

@@ -1,23 +1,28 @@
 import React from 'react';
 import { Text } from 'react-native';
+import { useTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeScreen from '../screens/HomeScreen';
 import DetailsScreen from '../screens/DetailsSreen';
 import ListScreen from '../screens/ListScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import EditProfileScreen from '../screens/EditProfileScreen';
+import ChangePasswordScreen from '../screens/ChangePasswordScreen';
+import SettingsScreen from '../screens/SettingsScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 function MainTabs() {
+  const theme = useTheme();
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarActiveTintColor: '#6366F1',
-        tabBarInactiveTintColor: '#6B7280',
+        tabBarActiveTintColor: theme.colors.primary as string || '#6366F1',
+        tabBarInactiveTintColor: (theme.colors.text as string) || '#6B7280',
         tabBarStyle: {
-          backgroundColor: '#FFFFFF',
+          backgroundColor: theme.colors.background,
           borderTopWidth: 1,
           borderTopColor: '#E5E7EB',
         },
@@ -59,14 +64,13 @@ function MainTabs() {
 }
 
 export default function AppStack() {
+  const theme = useTheme();
   return (
     <Stack.Navigator
       screenOptions={{
         headerShown: true,
-        headerStyle: {
-          backgroundColor: '#6366F1',
-        },
-        headerTintColor: '#FFFFFF',
+        headerStyle: { backgroundColor: (theme.colors.card as string) || '#6366F1' },
+        headerTintColor: theme.dark ? '#fff' : '#fff',
         headerTitleStyle: {
           fontWeight: '700',
         },
@@ -85,6 +89,21 @@ export default function AppStack() {
         options={{
           headerTitle: 'Detalhes',
         }}
+      />
+      <Stack.Screen
+        name="EditProfile"
+        component={EditProfileScreen}
+        options={{ headerTitle: 'Editar Perfil' }}
+      />
+      <Stack.Screen
+        name="ChangePassword"
+        component={ChangePasswordScreen}
+        options={{ headerTitle: 'Alterar Senha' }}
+      />
+      <Stack.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={{ headerTitle: 'Configurações' }}
       />
     </Stack.Navigator>
   );

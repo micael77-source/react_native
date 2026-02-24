@@ -10,9 +10,19 @@ import {
 } from 'react-native';
 import { useFirestore } from '../hooks/useFirestore';
 import { Usuario } from '../services/firestoreService';
+import { useTheme } from '@react-navigation/native';
 
 export default function ListScreen({ navigation }: any) {
   const { usuarios, loading, error, remove, removeAll, refresh } = useFirestore();
+  const theme = useTheme();
+  const colors = {
+    background: (theme.colors.background as string) || '#F9FAFB',
+    text: (theme.colors.text as string) || '#1F2937',
+    textLight: (theme.colors.border as string) || '#6B7280',
+    card: (theme.colors.card as string) || '#FFFFFF',
+    border: (theme.colors.border as string) || '#E5E7EB',
+    primary: (theme.colors.primary as string) || '#6366F1',
+  };
 
   useEffect(() => {
     const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -57,21 +67,21 @@ export default function ListScreen({ navigation }: any) {
   };
 
   const renderizarUsuario = ({ item }: { item: Usuario }) => (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.card, borderLeftColor: colors.primary }]}> 
       <View style={styles.cardContent}>
-        <Text style={styles.cardNome}>{item.nome}</Text>
-        <Text style={styles.cardTexto}>
-          <Text style={styles.label}>Email:</Text> {item.email}
+        <Text style={[styles.cardNome, { color: colors.text }]}>{item.nome}</Text>
+        <Text style={[styles.cardTexto, { color: colors.textLight }]}> 
+          <Text style={[styles.label, { color: colors.text }]}>Email:</Text> {item.email}
         </Text>
-        <Text style={styles.cardTexto}>
-          <Text style={styles.label}>Telefone:</Text> {item.telefone}
+        <Text style={[styles.cardTexto, { color: colors.textLight }]}> 
+          <Text style={[styles.label, { color: colors.text }]}>Telefone:</Text> {item.telefone}
         </Text>
-        <Text style={styles.cardTexto}>
-          <Text style={styles.label}>Data:</Text> {item.data}
+        <Text style={[styles.cardTexto, { color: colors.textLight }]}> 
+          <Text style={[styles.label, { color: colors.text }]}>Data:</Text> {item.data}
         </Text>
         {item.cpf ? (
-          <Text style={styles.cardTexto}>
-            <Text style={styles.label}>CPF:</Text> {item.cpf}
+          <Text style={[styles.cardTexto, { color: colors.textLight }]}> 
+            <Text style={[styles.label, { color: colors.text }]}>CPF:</Text> {item.cpf}
           </Text>
         ) : null}
       </View>
@@ -86,17 +96,17 @@ export default function ListScreen({ navigation }: any) {
 
   if (loading) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.titulo}>Carregando...</Text>
+      <View style={[styles.container, { backgroundColor: colors.background }]}> 
+        <Text style={[styles.titulo, { color: colors.text }]}>Carregando...</Text>
       </View>
     );
   }
 
   if (error) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.titulo}>Erro: {error}</Text>
-        <TouchableOpacity onPress={refresh} style={styles.botaoNovo}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}> 
+        <Text style={[styles.titulo, { color: colors.text }]}>Erro: {error}</Text>
+        <TouchableOpacity onPress={refresh} style={[styles.botaoNovo, { backgroundColor: colors.primary }]}> 
           <Text style={styles.botaoTexto}>Tentar Novamente</Text>
         </TouchableOpacity>
       </View>
@@ -132,9 +142,9 @@ export default function ListScreen({ navigation }: any) {
   const mostrarBotaoLimpar = usuarios.length > 0;
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>Usuários Cadastrados</Text>
-      <Text style={styles.contador}>{usuarios.length} cadastro(s)</Text>
+    <View style={[styles.container, { backgroundColor: colors.background }]}> 
+      <Text style={[styles.titulo, { color: colors.text }]}>Usuários Cadastrados</Text>
+      <Text style={[styles.contador, { color: colors.textLight }]}>{usuarios.length} cadastro(s)</Text>
 
       {mostrarFlatList ? (
         <FlatList

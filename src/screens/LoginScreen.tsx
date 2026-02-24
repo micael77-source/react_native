@@ -1,11 +1,19 @@
 // Página de login (Ao realizar autenticação com firebase, deve ser redirecionado para DetailsScreen)
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert } from 'react-native';
+import { useTheme } from '@react-navigation/native';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../config/firebaseConfig';
 
 // Componente principal
 export default function LoginScreen({ navigation }: any) {
+  const theme = useTheme();
+  const colors = {
+    background: (theme.colors.background as string) || '#f5f5f5',
+    text: (theme.colors.text as string) || '#333',
+    primary: (theme.colors.primary as string) || '#4CAF50',
+    border: (theme.colors.border as string) || '#ddd',
+  };
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [loading, setLoading] = useState(false);
@@ -52,8 +60,8 @@ export default function LoginScreen({ navigation }: any) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Tela de Login</Text>
+    <View style={[styles.container, { backgroundColor: colors.background }]}> 
+      <Text style={[styles.title, { color: colors.text }]}>Tela de Login</Text>
 
       <View style={styles.form}>
         <TextInput
@@ -62,7 +70,7 @@ export default function LoginScreen({ navigation }: any) {
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
-          style={styles.input}
+          style={[styles.input, { backgroundColor: theme.colors.card, color: theme.colors.text, borderColor: theme.colors.border }]}
         />
 
         <TextInput
@@ -74,7 +82,7 @@ export default function LoginScreen({ navigation }: any) {
         />
 
         <TouchableOpacity
-          style={[styles.button, loading && styles.buttonDisabled]}
+          style={[styles.button, loading && styles.buttonDisabled, { backgroundColor: colors.primary }]}
           onPress={handleLogin}
           disabled={loading}
         >
@@ -93,7 +101,7 @@ export default function LoginScreen({ navigation }: any) {
 
         <TouchableOpacity 
           onPress={() => navigation.navigate('Register')}
-          style={styles.registerButton}
+          style={[styles.registerButton, { backgroundColor: (theme.colors.primary as string) || '#6366F1' }]}
         >
           <Text style={styles.registerButtonText}>
             Criar nova conta

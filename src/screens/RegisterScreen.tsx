@@ -15,8 +15,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { auth } from '../config/firebaseConfig';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { createUsuario } from '../services/firestoreService';
+import { useTheme } from '@react-navigation/native';
+import { useAuth } from '../context/AuthContext';
 
 export default function RegisterScreen({ navigation }: any) {
+  const theme = useTheme();
+  const { refreshUser, user } = useAuth();
+  const colors = {
+    background: (theme.colors.background as string) || '#F9FAFB',
+    text: (theme.colors.text as string) || '#1F2937',
+    textLight: (theme.colors.border as string) || '#6B7280',
+    card: (theme.colors.card as string) || '#FFFFFF',
+    primary: (theme.colors.primary as string) || '#6366F1',
+  };
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [telefone, setTelefone] = useState('');
@@ -112,6 +123,8 @@ export default function RegisterScreen({ navigation }: any) {
       // Criar usuário no Firebase Authentication
       const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
       const createdUser = userCredential.user;
+      
+      console.log('[RegisterScreen] Usuário criado:', createdUser.uid, createdUser.email);
 
       const novoUsuario = {
         id: createdUser.uid,
@@ -137,20 +150,48 @@ export default function RegisterScreen({ navigation }: any) {
         Alert.alert('Aviso', 'Usuário criado em Auth, mas falhou ao salvar no Firestore. Verifique sua conexão.');
       }
 
-      Alert.alert('Sucesso', 'Cadastro realizado com sucesso!');
+      // Aguardar sincronização do usuário no contexto (checa auth.currentUser diretamente)
+      console.log('[RegisterScreen] Esperando sincronização do usuário (auth.currentUser)...');
+      let attempts = 0;
+      const maxAttempts = 10;
 
-      setNome('');
-      setEmail('');
-      setTelefone('');
-      setCpf('');
-      setSenha('');
-      setNomeError(false);
-      setEmailError(false);
-      setTelefoneError(false);
-      setCpfError(false);
-      setSenhaError(false);
+      while (!auth.currentUser && attempts < maxAttempts) {
+        await new Promise(resolve => setTimeout(resolve, 300));
+        try {
+          await refreshUser();
+        } catch (e) {
+          console.warn('[RegisterScreen] refreshUser falhou:', e);
+        }
+        attempts++;
+        console.log('[RegisterScreen] Tentativa', attempts, '- auth.currentUser?', !!auth.currentUser);
+      }
 
-      navigation.navigate('List');
+      if (!auth.currentUser) {
+        console.warn('[RegisterScreen] Usuário ainda não sincronizado após tentativas');
+      } else {
+        console.log('[RegisterScreen] Usuário sincronizado:', auth.currentUser.email);
+      }
+
+      Alert.alert('Sucesso', 'Cadastro realizado com sucesso!', [
+        { 
+          text: 'OK', 
+          onPress: () => {
+            setNome('');
+            setEmail('');
+            setTelefone('');
+            setCpf('');
+            setSenha('');
+            setNomeError(false);
+            setEmailError(false);
+            setTelefoneError(false);
+            setCpfError(false);
+            setSenhaError(false);
+            
+            console.log('[RegisterScreen] Navegando para MainTabs/List');
+            navigation.navigate('MainTabs', { screen: 'List' });
+          }
+        }
+      ]);
     } catch (erro: any) {
       console.error('Erro ao salvar:', erro);
       let msg = 'Erro ao cadastrar usuário';
@@ -196,20 +237,20 @@ export default function RegisterScreen({ navigation }: any) {
 
   return (
     <KeyboardAvoidingView 
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
     >
       <ScrollView 
-        style={styles.scrollView}
+        style={[styles.scrollView, { backgroundColor: colors.background }]}
         showsVerticalScrollIndicator={true}
         scrollEventThrottle={16}
         nestedScrollEnabled={true}
       >
-        <Text style={styles.titulo}>Cadastro de Usuários</Text>
+        <Text style={[styles.titulo, { color: colors.text }]}>Cadastro de Usuários</Text>
 
       <View style={styles.fieldContainer}>
-        <Text style={styles.label}>Nome</Text>
+        <Text style={[styles.label, { color: colors.text }]}>Nome</Text>
         {nomeError ? <TextInput
           style={styles.inputError}
           placeholder="Digite seu nome completo"
@@ -220,7 +261,7 @@ export default function RegisterScreen({ navigation }: any) {
             setNomeError(false);
           }}
         /> : <TextInput
-          style={styles.input}
+          style={[styles.input, { backgroundColor: colors.card, color: colors.text, borderColor: theme.colors.border }]}
           placeholder="Digite seu nome completo"
           placeholderTextColor="#999"
           value={nome}
@@ -233,7 +274,7 @@ export default function RegisterScreen({ navigation }: any) {
       </View>
 
       <View style={styles.fieldContainer}>
-        <Text style={styles.label}>Email</Text>
+        <Text style={[styles.label, { color: colors.text }]}>Email</Text>
         {emailError ? <TextInput
           style={styles.inputError}
           placeholder="Digite seu email"
@@ -244,7 +285,7 @@ export default function RegisterScreen({ navigation }: any) {
             setEmailError(false);
           }}
         /> : <TextInput
-          style={styles.input}
+          style={[styles.input, { backgroundColor: colors.card, color: colors.text, borderColor: theme.colors.border }]}
           placeholder="Digite seu email"
           placeholderTextColor="#999"
           value={email}
@@ -257,7 +298,7 @@ export default function RegisterScreen({ navigation }: any) {
       </View>
 
       <View style={styles.fieldContainer}>
-        <Text style={styles.label}>CPF</Text>
+        <Text style={[styles.label, { color: colors.text }]}>CPF</Text>
         {cpfError ? <TextInput
           style={styles.inputError}
           placeholder="000.000.000-00"
@@ -268,7 +309,7 @@ export default function RegisterScreen({ navigation }: any) {
             setCpfError(false);
           }}
         /> : <TextInput
-          style={styles.input}
+          style={[styles.input, { backgroundColor: colors.card, color: colors.text, borderColor: theme.colors.border }]}
           placeholder="000.000.000-00"
           placeholderTextColor="#999"
           value={cpf}
@@ -281,7 +322,7 @@ export default function RegisterScreen({ navigation }: any) {
       </View>
 
       <View style={styles.fieldContainer}>
-        <Text style={styles.label}>Senha</Text>
+        <Text style={[styles.label, { color: colors.text }]}>Senha</Text>
         {senhaError ? <TextInput
           style={styles.inputError}
           placeholder="Digite uma senha (mín. 6 caracteres)"
@@ -293,7 +334,7 @@ export default function RegisterScreen({ navigation }: any) {
             setSenhaError(false);
           }}
         /> : <TextInput
-          style={styles.input}
+          style={[styles.input, { backgroundColor: colors.card, color: colors.text, borderColor: theme.colors.border }]}
           placeholder="Digite uma senha (mín. 6 caracteres)"
           placeholderTextColor="#999"
           secureTextEntry
@@ -307,7 +348,7 @@ export default function RegisterScreen({ navigation }: any) {
       </View>
 
       <View style={styles.fieldContainer}>
-        <Text style={styles.label}>Telefone</Text>
+        <Text style={[styles.label, { color: colors.text }]}>Telefone</Text>
         {telefoneError ? <TextInput
           style={styles.inputError}
           placeholder="(XX) XXXXX-XXXX"
@@ -318,7 +359,7 @@ export default function RegisterScreen({ navigation }: any) {
             setTelefoneError(false);
           }}
         /> : <TextInput
-          style={styles.input}
+          style={[styles.input, { backgroundColor: colors.card, color: colors.text, borderColor: theme.colors.border }]}
           placeholder="(XX) XXXXX-XXXX"
           placeholderTextColor="#999"
           value={telefone}
@@ -332,15 +373,15 @@ export default function RegisterScreen({ navigation }: any) {
 
       <View style={styles.botoesContainer}>
         <TouchableOpacity 
-          style={styles.botaoSalvar}
+          style={[styles.botaoSalvar, { backgroundColor: colors.primary }]}
           onPress={salvarDados}
         >
           <Text style={styles.botaoTexto}>SALVAR</Text>
         </TouchableOpacity>
 
         <TouchableOpacity 
-          style={styles.botaoLista}
-          onPress={() => navigation.navigate('List')}
+          style={[styles.botaoLista, { backgroundColor: '#10B981' }]}
+          onPress={() => navigation.navigate('MainTabs', { screen: 'List' })}
         >
           <Text style={styles.botaoTexto}>VER CADASTRADOS</Text>
         </TouchableOpacity>

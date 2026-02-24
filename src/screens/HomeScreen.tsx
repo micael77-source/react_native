@@ -10,6 +10,7 @@ import {
   SafeAreaView,
   Alert,
 } from 'react-native';
+import { useTheme } from '@react-navigation/native';
 import { signOut } from 'firebase/auth';
 import { auth } from '../config/firebaseConfig';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -42,6 +43,21 @@ const spacing = {
 };
 
 export default function HomeScreen({ navigation }: any) {
+  const theme = useTheme();
+  const colors = {
+    primary: (theme.colors.primary as string) || '#6366F1',
+    primaryLight: '#818CF8',
+    primaryDark: '#4F46E5',
+    success: '#10B981',
+    warning: '#F59E0B',
+    danger: '#EF4444',
+    background: (theme.colors.background as string) || '#F9FAFB',
+    surface: (theme.colors.card as string) || '#FFFFFF',
+    text: (theme.colors.text as string) || '#1F2937',
+    textLight: (theme.colors.border as string) || '#6B7280',
+    border: (theme.colors.border as string) || '#E5E7EB',
+    shadow: '#000000',
+  };
   const [isPressed, setIsPressed] = useState<string | null>(null);
 
   useEffect(() => {
@@ -60,9 +76,9 @@ export default function HomeScreen({ navigation }: any) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}> 
       <ScrollView 
-        style={styles.container}
+        style={[styles.container, { backgroundColor: colors.background }]}
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
@@ -72,8 +88,8 @@ export default function HomeScreen({ navigation }: any) {
             source={require('../../assets/icon.png')}
             style={styles.logo}
           />
-          <Text style={styles.title}>Bem-vindo!</Text>
-          <Text style={styles.subtitle}>Gerenciamento de Cadastros</Text>
+          <Text style={[styles.title, { color: colors.text }]}>Bem-vindo!</Text>
+          <Text style={[styles.subtitle, { color: colors.textLight }]}>Gerenciamento de Cadastros</Text>
         </View>
 
         {/* Buttons Section */}
@@ -83,6 +99,7 @@ export default function HomeScreen({ navigation }: any) {
               styles.button,
               styles.buttonRegister,
               isPressed === 'register' && styles.buttonPressed,
+              { backgroundColor: colors.surface, borderLeftColor: colors.primary },
             ]}
             onPress={() => navigation.navigate('Register')}
             onPressIn={() => handlePressIn('register')}
@@ -90,11 +107,11 @@ export default function HomeScreen({ navigation }: any) {
             activeOpacity={0.7}
           >
             <View style={styles.buttonIconWrapper}>
-              <MaterialCommunityIcons name="file-document-plus" size={32} color="#6366F1" />
+              <MaterialCommunityIcons name="file-document-plus" size={32} color={colors.primary} />
             </View>
             <View style={styles.buttonContent}>
-              <Text style={styles.buttonTitle}>Cadastro</Text>
-              <Text style={styles.buttonSubtitle}>Novo usuário</Text>
+              <Text style={[styles.buttonTitle, { color: colors.text }]}>Cadastro</Text>
+              <Text style={[styles.buttonSubtitle, { color: colors.textLight }]}>Novo usuário</Text>
             </View>
           </TouchableOpacity>
 
@@ -103,6 +120,7 @@ export default function HomeScreen({ navigation }: any) {
               styles.button,
               styles.buttonList,
               isPressed === 'list' && styles.buttonPressed,
+              { backgroundColor: colors.surface, borderLeftColor: colors.success },
             ]}
             onPress={() => navigation.navigate('List')}
             onPressIn={() => handlePressIn('list')}
@@ -110,11 +128,11 @@ export default function HomeScreen({ navigation }: any) {
             activeOpacity={0.7}
           >
             <View style={styles.buttonIconWrapper}>
-              <MaterialCommunityIcons name="account-multiple" size={32} color="#10B981" />
+              <MaterialCommunityIcons name="account-multiple" size={32} color={colors.success} />
             </View>
             <View style={styles.buttonContent}>
-              <Text style={styles.buttonTitle}>Cadastrados</Text>
-              <Text style={styles.buttonSubtitle}>Ver lista</Text>
+              <Text style={[styles.buttonTitle, { color: colors.text }]}>Cadastrados</Text>
+              <Text style={[styles.buttonSubtitle, { color: colors.textLight }]}>Ver lista</Text>
             </View>
           </TouchableOpacity>
 
@@ -123,6 +141,7 @@ export default function HomeScreen({ navigation }: any) {
               styles.button,
               styles.buttonLogin,
               isPressed === 'login' && styles.buttonPressed,
+              { backgroundColor: colors.surface, borderLeftColor: colors.warning },
             ]}
             onPress={() => {
               Alert.alert(
@@ -149,11 +168,11 @@ export default function HomeScreen({ navigation }: any) {
             activeOpacity={0.7}
           >
             <View style={styles.buttonIconWrapper}>
-              <MaterialCommunityIcons name="lock" size={32} color="#F59E0B" />
+              <MaterialCommunityIcons name="lock" size={32} color={colors.warning} />
             </View>
             <View style={styles.buttonContent}>
-              <Text style={styles.buttonTitle}>Login</Text>
-              <Text style={styles.buttonSubtitle}>Acessar conta</Text>
+              <Text style={[styles.buttonTitle, { color: colors.text }]}>Login</Text>
+              <Text style={[styles.buttonSubtitle, { color: colors.textLight }]}>Acessar conta</Text>
             </View>
           </TouchableOpacity>
         </View>
